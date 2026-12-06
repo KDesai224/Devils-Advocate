@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devil's Advocate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : late-night courtroom drama, a little wry. Theatrical, never cute.
+   IDEA   : a stage play: title card, then one courtroom set lit like a night shift.
+   PICTURE: the devil cut-out on the title card; the courtroom set filling the screen.
+   COLOUR : plum night (#4B2067 family) with gold trim and cream text. Red belongs to the Devil only.
+   TYPE   : Gloock stretched tall (after the law poster), Cormorant for speech, Inter for UI. */
+:root{color-scheme:dark;
+  --night:#0d0613;--p9:#160a1f;--p8:#21102d;--p7:#2e173f;--plum:#4B2067;--p5:#6a3f88;
+  --gold:#C9A84C;--gold-dim:#8a7238;--cream:#F5F0E8;--mute:#b9aec4;
+  --burg:#6B1E2D;--char:#2C2C2C;--devil:#D7262E;--devil-dk:#8e1016;
+  --disp:'Gloock',Georgia,serif;--serif:'Cormorant Garamond',Georgia,serif;--ui:'Inter',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font:16px/1.55 var(--ui);overflow:hidden}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:block}
+
+/* ---------- title card ---------- */
+#title{background:radial-gradient(ellipse 70% 55% at 50% 46%,#2b1440 0%,#170a22 55%,var(--night) 100%);overflow:hidden}
+#title .stage{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vh,14px);padding:24px 16px;text-align:center}
+.orn{display:flex;align-items:center;gap:12px;color:var(--gold)}
+.orn i{display:block;width:clamp(40px,8vw,90px);height:1px;background:var(--gold-dim)}
+.orn b{width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+.word{font-family:var(--disp);font-weight:400;line-height:.86;letter-spacing:-.01em;margin:0;
+  font-size:clamp(58px,min(12vw,14vh),150px);transform:scaleY(1.22);color:var(--cream);text-shadow:0 0 40px #4B206799}
+.word .o{color:var(--devil);text-shadow:0 0 18px #d7262e88}
+.devil-art{position:relative;height:min(34vh,300px);aspect-ratio:400/360;margin:clamp(6px,2vh,18px) 0}
+.devil-art svg,.devil-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.devil-art svg{filter:drop-shadow(0 0 28px #d7262e55);animation:float 5s ease-in-out infinite}
+.devil-art .glint{animation:glint 3.2s ease-in-out infinite}
+.devil-art #tailL{transform-origin:318px 300px;animation:swish 3.6s ease-in-out infinite}
+.tag{font-family:var(--serif);font-style:italic;font-size:clamp(18px,2.4vw,23px);color:var(--mute);margin:clamp(6px,1.5vh,12px) 0 0}
+.btn{min-height:48px;padding:12px 30px;border:1px solid var(--gold);background:var(--p7);color:var(--cream);
+  font-family:var(--ui);font-weight:600;font-size:15px;letter-spacing:.04em;border-radius:2px;transition:background .25s,color .25s,transform .2s}
+.btn:hover{background:var(--gold);color:var(--p9)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border-color:#ffffff30;color:var(--mute)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--cream);background:transparent}
+#play{margin-top:clamp(10px,2.4vh,22px);font-size:16px;padding:14px 40px}
+.foot{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:#8d80a0}
+.whip-out{animation:whipOut .5s cubic-bezier(.6,0,.9,.4) forwards}
+.whip-in{animation:whipIn .6s cubic-bezier(.1,.6,.3,1) both}
+
+/* ---------- courtroom ---------- */
+#court{background:var(--night);overflow:hidden}
+#cam-wrap{position:absolute;inset:0}
+#scene{width:100%;height:100%;display:block}
+#cam{transition:transform 1.6s cubic-bezier(.45,0,.2,1)}
+#drift{transform-origin:800px 450px;animation:drift 9s ease-in-out infinite}
+#room,#crowd,#judge{transition:filter 1.2s}
+.dim #room,.dim #crowd,.dim #judge,.dim #player{filter:brightness(.55) saturate(.8)}
+#player{transition:filter 1.2s}
+#pWalk{transform:translateX(-760px)}
+.go #pWalk{animation:walkIn 2.6s ease-out .4s both}
+#pHead{transform-origin:12px 494px;transform:rotate(7deg)}
+#pHead.nod{animation:nod 2.4s ease-in-out}
+.breathe{transform-origin:0 700px;animation:breathe 4.5s ease-in-out infinite}
+.lid{transform-box:fill-box;transform-origin:50% 0;animation:blink 6s infinite}
+.steam path{animation:steam 3s ease-in-out infinite;opacity:0}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+#devil{opacity:0;pointer-events:none}
+.revealed #devil{opacity:1;transition:opacity .25s .55s}
+.revealed #dvIn{animation:rise 1.2s cubic-bezier(.2,.8,.2,1) .5s both}
+#devil .aura{animation:pulse 3s ease-in-out infinite}
+#tail{transform-origin:70px 690px;animation:swish 3s ease-in-out infinite}
+#redwash{opacity:0;transition:opacity 1.2s}
+.revealed #redwash{opacity:1}
+#plate2{opacity:0;transition:opacity .8s 1.4s}
+.revealed #plate2{opacity:1}
+.p{transform-box:fill-box;transform-origin:50% 100%;animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.bob{animation:bob 3s ease-in-out infinite}
+.eyes{transition:transform .35s}
+.bang{animation:bang .4s ease-out}
+.bub{animation:bub 2.2s ease-out forwards}
+.puff{transform-box:fill-box;transform-origin:center;animation:puff 1.6s ease-out forwards}
+#gavel{transform-origin:900px 270px}
+.slam #gavel{animation:slam .7s ease-in}
+.shake{animation:shake .5s}
+#flash{position:absolute;inset:0;background:var(--devil);opacity:0;pointer-events:none;mix-blend-mode:screen}
+#flash.on{animation:flicker 1s}
+#fade{position:absolute;inset:0;background:var(--night);pointer-events:none;transition:opacity 1.4s}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 45%,transparent 50%,#07030bcc 100%)}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;animation:grain .9s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* HUD */
+.top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.top>*{pointer-events:auto}
+#docket{background:#160a1fd9;border:1px solid #c9a84c44;padding:14px 18px;width:250px;backdrop-filter:blur(6px)}
+#docket h3{margin:0 0 8px;font:400 20px/1.1 var(--disp);color:var(--gold)}
+#docket ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#docket li{display:grid;grid-template-columns:26px 1fr;font-size:13.5px;line-height:1.35;color:#ffffff38;transition:color .6s}
+#docket li b{font:400 15px var(--disp);color:inherit}
+#docket li.lit{color:var(--cream)}#docket li.lit b{color:var(--gold)}
+#docket li.dv.lit{color:#ffb3b5}#docket li.dv.lit b{color:var(--devil)}
+#exit{min-height:44px;padding:8px 16px;font-size:13px}
+#box{position:absolute;left:50%;bottom:clamp(12px,3vh,28px);transform:translateX(-50%);width:min(880px,calc(100% - 32px));
+  background:linear-gradient(#21102df2,#160a1ff2);border:1px solid var(--gold-dim);box-shadow:0 20px 60px #000a,inset 0 0 0 4px #160a1f,inset 0 0 0 5px #c9a84c33;padding:18px 24px 16px;cursor:pointer}
+#box .hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#who{font:400 19px var(--disp);color:var(--gold)}
+#badge{font-size:12.5px;font-weight:600;color:var(--p9);background:var(--gold);padding:2px 9px;border-radius:2px;display:none}
+#badge.dv{background:var(--devil);color:#fff}
+#line{font-family:var(--serif);font-weight:500;font-size:clamp(19px,2.3vw,24px);line-height:1.38;margin:0;min-height:2.8em;text-wrap:pretty}
+#line .dv{color:#ff5a60;font-weight:600}
+#box .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+#pips{display:flex;gap:6px}
+#pips i{width:22px;height:3px;background:#ffffff22;transition:background .4s}
+#pips i.on{background:var(--gold)}
+.acts{display:flex;gap:8px;margin-left:auto}
+.acts .btn{min-height:44px;padding:9px 20px;font-size:14px}
+#hint{font-size:12.5px;color:#8d80a0}
+
+/* props */
+.prop{position:absolute;opacity:0;pointer-events:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.9,.3,1)}
+.prop.on{opacity:1}
+#brief{right:clamp(16px,8vw,140px);top:12%;width:min(330px,calc(100% - 32px));background:var(--cream);color:var(--char);padding:20px 22px 22px;
+  transform:translateY(40px) rotate(-6deg);box-shadow:0 30px 60px #000c;border-top:16px solid #d9c48a}
+#brief.on{transform:translateY(0) rotate(-2.5deg)}
+#brief small{font:600 12px var(--ui);color:#7a6a4a}
+#brief h4{margin:4px 0 2px;font:400 22px/1.15 var(--disp);color:var(--char)}
+#brief p{margin:0 0 10px;font:italic 500 16px/1.3 var(--serif);color:#5a5060}
+#brief .bars i{display:block;height:7px;background:#2c2c2c22;margin:7px 0;border-radius:1px}
+#stamp{position:absolute;right:-14px;bottom:18px;border:3px solid var(--burg);color:var(--burg);padding:6px 12px;font:700 13px/1.2 var(--ui);text-align:center;
+  transform:rotate(-10deg) scale(1.8);opacity:0;transition:transform .35s cubic-bezier(.5,2,.6,1) .9s,opacity .2s .9s;background:#f5f0e8e6}
+#brief.on #stamp{transform:rotate(-10deg) scale(1);opacity:1}
+#clock{left:50%;top:13%;transform:translate(-50%,30px);text-align:center}
+#clock.on{transform:translate(-50%,0)}
+#clock svg{width:min(210px,44vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 10px 30px #000a)}
+#clock p{margin:6px 0 0;font:400 22px var(--disp);color:var(--gold)}
+#beat{left:0;right:0;top:15%;text-align:center;transform:scale(1.25)}
+#beat.on{transform:scale(1)}
+#docket{transition:opacity .5s}.beat-on #docket{opacity:0}
+#beat h2{margin:0;font:400 clamp(44px,7.5vw,104px)/.9 var(--disp);transform:scaleY(1.2);text-shadow:0 6px 40px #000}
+#beat h2 span{color:var(--devil);text-shadow:0 0 30px #d7262e99}
+#beat p{margin:16px 0 0;font:italic 500 clamp(18px,2.2vw,22px) var(--serif);color:var(--mute)}
+#end{position:absolute;inset:0;display:none;place-items:center;background:#0d0613ee;text-align:center;padding:24px 16px}
+#end.on{display:grid;animation:fadeIn .8s both}
+#end h2{margin:0;font:400 clamp(40px,6vw,64px)/1 var(--disp);transform:scaleY(1.15)}
+#end p{max-width:520px;margin:18px auto 26px;font:500 20px/1.45 var(--serif);color:var(--mute)}
+
+@media (max-width:760px){#docket{display:none}.top{justify-content:flex-end}#hint{display:none}
+  #brief{top:9%;right:auto;left:50%;margin-left:min(-165px,calc(-50% + 16px))}#clock{top:8%}#beat{top:10%}}
+
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes glint{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes swish{50%{transform:rotate(-9deg)}}
+@keyframes whipOut{to{transform:translateX(-35%);filter:blur(14px);opacity:0}}
+@keyframes whipIn{from{transform:translateX(35%);filter:blur(14px);opacity:0}}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(5px,-3px) rotate(.12deg)}66%{transform:translate(-4px,3px) rotate(-.1deg)}}
+@keyframes walkIn{0%{transform:translate(-760px,0)}12%{transform:translate(-660px,-9px)}25%{transform:translate(-560px,0)}37%{transform:translate(-460px,-9px)}50%{transform:translate(-360px,0)}62%{transform:translate(-260px,-9px)}75%{transform:translate(-160px,0)}87%{transform:translate(-60px,-6px)}100%{transform:translate(0,0)}}
+@keyframes nod{0%,100%{transform:rotate(7deg)}55%{transform:rotate(19deg) translateY(6px)}62%{transform:rotate(-2deg)}75%{transform:rotate(9deg)}}
+@keyframes breathe{50%{transform:scaleY(.985)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(2.1)}}
+@keyframes steam{0%{opacity:0;transform:translateY(0)}30%{opacity:.5}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes rise{from{transform:translateY(40px) scale(.94)}}
+@keyframes pulse{50%{opacity:.6}}
+@keyframes pop{from{transform:translateY(30px) scale(.4);opacity:0}}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@keyframes bang{0%{transform:translateY(-14px)}60%{transform:translateY(2px)}}
+@keyframes bub{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes puff{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(2.4) translateY(-30px)}}
+@keyframes slam{0%{transform:rotate(0)}45%{transform:rotate(-35deg)}70%{transform:rotate(18deg)}100%{transform:rotate(0)}}
+@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+@keyframes flicker{0%,100%{opacity:0}8%{opacity:.35}14%{opacity:0}22%{opacity:.5}30%{opacity:.05}40%{opacity:.4}60%{opacity:0}}
+@keyframes grain{25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,6%)}}
+@keyframes fadeIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #drift,.grain{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE CARD ============ -->
+<section id="title" class="screen on" aria-label="Title screen">
+  <div class="stage">
+    <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="word">DEVIL'S</h1>
+    <div class="devil-art" role="img" aria-label="A grinning red devil">
+      <!-- Drop your reference at frontend/prototype/assets/devil.png and it replaces the drawn devil -->
+      <svg viewBox="0 0 400 360" aria-hidden="true">
+        <g fill="#D7262E">
+          <path id="tailL" d="M318 300 C 360 280 372 230 348 206 C 332 190 340 168 360 162 L352 150 L382 150 L372 178 L362 168 C 356 176 360 188 370 200 C 396 232 382 290 330 318Z"/>
+          <path d="M120 95 C 95 60 100 25 125 5 C 120 40 135 70 160 88Z"/>
+          <path d="M280 95 C 305 60 300 25 275 5 C 280 40 265 70 240 88Z"/>
+          <path d="M118 140 L86 116 L122 182Z"/><path d="M282 140 L314 116 L278 182Z"/>
+          <path d="M200 70 C 260 70 290 110 285 160 C 280 205 245 240 200 262 C 155 240 120 205 115 160 C 110 110 140 70 200 70Z"/>
+          <path d="M70 360 C 80 300 130 282 172 272 L200 336 L228 272 C 270 282 320 300 330 360Z"/>
+          <path d="M186 254 L200 304 L214 254Z"/>
+        </g>
+        <g fill="#170a22">
+          <path d="M140 118 C 160 108 180 110 196 122 C 178 118 158 120 140 130Z"/>
+          <path d="M260 118 C 240 108 220 110 204 122 C 222 118 242 120 260 130Z"/>
+          <path d="M144 144 L190 160 L184 173 C 165 174 150 166 144 144Z"/>
+          <path d="M256 144 L210 160 L216 173 C 235 174 250 166 256 144Z"/>
+          <path d="M146 192 Q 200 246 254 192 Q 200 220 146 192Z"/>
+          <path d="M172 272 L200 336 L228 272 L216 270 L200 306 L184 270Z"/>
+        </g>
+        <path fill="#D7262E" d="M158 200 L166 214 L174 205 L182 220 L191 208 L200 224 L209 208 L218 220 L226 205 L234 214 L242 200 Q 200 216 158 200Z"/>
+        <path fill="#D7262E" d="M194 276 L206 276 L210 330 L200 340 L190 330Z"/>
+        <circle class="glint" cx="172" cy="163" r="4" fill="#C9A84C"/>
+        <circle class="glint" cx="228" cy="163" r="4" fill="#C9A84C"/>
+      </svg>
+      <img src="assets/devil.png" alt="" onerror="this.remove()">
+    </div>
+    <h1 class="word">ADV<span class="o">Ø</span>CATE</h1>
+    <p class="tag">One case. One round. One very persuasive opponent.</p>
+    <button id="play" class="btn">Play new game</button>
+  </div>
+  <div class="foot">Prototype v0.1</div>
+</section>
+
+<!-- ============ COURTROOM ============ -->
+<section id="court" class="screen" aria-label="Courtroom onboarding">
+  <div id="cam-wrap">
+  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0f28"/><stop offset="1" stop-color="#120919"/></linearGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f4d"/><stop offset="1" stop-color="#1f1029"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170c20"/><stop offset="1" stop-color="#0b050f"/></linearGradient>
+      <radialGradient id="moon" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#6a4a9a" stop-opacity=".55"/><stop offset="1" stop-color="#2a1640" stop-opacity=".3"/></radialGradient>
+      <radialGradient id="aura"><stop offset="0" stop-color="#D7262E" stop-opacity=".45"/><stop offset="1" stop-color="#D7262E" stop-opacity="0"/></radialGradient>
+      <radialGradient id="lamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#c9a84c" stop-opacity=".18"/><stop offset="1" stop-color="#c9a84c" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam"><g id="drift">
+      <g id="room">
+        <rect width="1600" height="900" fill="url(#wall)"/>
+        <g id="panels"></g>
+        <path d="M150 360 L150 150 A85 85 0 0 1 320 150 L320 360Z M1280 360 L1280 150 A85 85 0 0 1 1450 150 L1450 360Z" fill="url(#moon)" stroke="#4B2067" stroke-width="6"/>
+        <path d="M235 66 V360 M150 250 H320 M1365 66 V360 M1280 250 H1450" stroke="#2a1640" stroke-width="5"/>
+        <ellipse cx="800" cy="40" rx="420" ry="300" fill="url(#lamp)"/>
+        <g transform="translate(800 95)" stroke="#C9A84C" fill="none">
+          <circle r="48" stroke-width="3"/><circle r="40" stroke-width="1" opacity=".6"/>
+          <path d="M0 -26 V22 M-12 24 H12 M-24 -14 H24 M-24 -14 L-32 4 M-24 -14 L-16 4 M24 -14 L16 4 M24 -14 L32 4" stroke-width="2.5"/>
+          <path d="M-34 4 Q-24 14 -14 4Z M14 4 Q24 14 34 4Z" fill="#C9A84C" stroke="none"/>
+        </g>
+        <rect y="380" width="1600" height="160" fill="#140a1c"/>
+        <rect y="378" width="1600" height="4" fill="#4B2067" opacity=".6"/>
+        <rect y="540" width="1600" height="360" fill="url(#floor)"/>
+        <path d="M740 540 H860 L1000 900 H600Z" fill="#3a1020" opacity=".75"/>
+        <path d="M748 540 H852 L986 900 H614Z" fill="none" stroke="#C9A84C" stroke-opacity=".25" stroke-width="2"/>
+      </g>
+      <g id="judge">
+        <path d="M738 262 C 742 230 770 222 800 222 C 830 222 858 230 862 262Z" fill="#0b0510"/>
+        <path d="M790 226 L800 250 L810 226Z" fill="#F5F0E8" opacity=".8"/>
+        <circle cx="800" cy="196" r="26" fill="#1c1124"/>
+        <rect x="784" y="194" width="32" height="5" rx="2" fill="#C9A84C" class="glint-j"/>
+        <g id="gavel"><rect x="872" y="232" width="9" height="40" rx="3" fill="#6b4520" transform="rotate(-20 876 252)"/><rect x="880" y="222" width="42" height="18" rx="4" fill="#7a5226"/></g>
+      </g>
+      <g id="bench">
+        <rect x="560" y="258" width="480" height="282" fill="url(#wood)"/>
+        <rect x="548" y="250" width="504" height="14" fill="#4B2067"/>
+        <rect x="560" y="276" width="480" height="2" fill="#C9A84C" opacity=".6"/>
+        <rect x="600" y="300" width="120" height="200" fill="none" stroke="#C9A84C" stroke-opacity=".25" stroke-width="2"/>
+        <rect x="740" y="300" width="120" height="200" fill="none" stroke="#C9A84C" stroke-opacity=".25" stroke-width="2"/>
+        <rect x="880" y="300" width="120" height="200" fill="none" stroke="#C9A84C" stroke-opacity=".25" stroke-width="2"/>
+      </g>
+      <g id="crowd">
+        <rect x="40" y="400" width="500" height="12" fill="#2e173f"/><rect x="1060" y="400" width="500" height="12" fill="#2e173f"/>
+        <g id="rowA"></g>
+        <rect x="40" y="448" width="500" height="54" fill="url(#wood)"/><rect x="1060" y="448" width="500" height="54" fill="url(#wood)"/>
+        <rect x="40" y="480" width="500" height="10" fill="#2e173f"/><rect x="1060" y="480" width="500" height="10" fill="#2e173f"/>
+        <g id="rowB"></g>
+        <rect x="40" y="528" width="500" height="50" fill="url(#wood)"/><rect x="1060" y="528" width="500" height="50" fill="url(#wood)"/>
+        <g id="bubbles"></g>
+      </g>
+      <g id="rail"></g>
+      <rect id="redwash" x="700" y="200" width="900" height="700" fill="url(#aura)"/>
+
+      <!-- the tired lawyer -->
+      <g id="player" transform="translate(430 0)"><g id="pWalk"><g class="breathe">
+        <path d="M64 552 C 84 592 92 640 88 690" stroke="#2a2233" stroke-width="30" stroke-linecap="round" fill="none"/>
+        <path d="M-74 556 C-62 530 -30 513 6 508 C 40 510 62 527 72 550 C 82 592 86 640 88 700 L-90 700 C-88 640 -84 594 -74 556Z" fill="#3a3045"/>
+        <path d="M-16 512 L4 592 L26 514 C 14 507 -4 507 -16 512Z" fill="#e6dfd2"/>
+        <path d="M3 534 L15 532 L24 602 L13 618 L3 604Z" fill="#6B1E2D"/>
+        <path d="M1 520 L17 517 L15 535 L3 537Z" fill="#561726"/>
+        <path d="M-16 512 L-32 562 L-6 586 L4 592Z" fill="#2c2436"/>
+        <path d="M26 514 L42 562 L18 584 L4 592Z" fill="#2c2436"/>
+        <path d="M-70 560 C -94 602 -98 642 -80 676" stroke="#342b3f" stroke-width="30" stroke-linecap="round" fill="none"/>
+        <circle cx="-76" cy="680" r="14" fill="#e3cdb6"/>
+        <path d="M-1 468 L 23 468 L 25 514 L 0 514Z" fill="#d6bea6"/>
+        <g id="pHead">
+          <ellipse cx="-27" cy="446" rx="8" ry="12" fill="#e0c9b1"/><ellipse cx="53" cy="446" rx="8" ry="12" fill="#e0c9b1"/>
+          <ellipse cx="13" cy="440" rx="40" ry="50" fill="#ead6c0"/>
+          <path d="M-28 430 C-34 390 -6 372 18 374 C 44 372 62 392 55 432 C 50 410 40 402 31 406 C 26 393 14 397 8 405 C 0 397 -14 401 -18 413 C -22 417 -26 423 -28 430Z" fill="#2b2233"/>
+          <path d="M10 377 C 5 360 14 351 23 349 M25 377 C 31 362 41 360 46 365 M-6 384 C -16 374 -18 364 -12 358" stroke="#2b2233" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M-15 429 L3 422 M23 422 L41 429" stroke="#3a2c3e" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="-4" cy="444" rx="9" ry="6" fill="#f2ece2"/><ellipse cx="30" cy="444" rx="9" ry="6" fill="#f2ece2"/>
+          <circle cx="-3" cy="446" r="3.2" fill="#1d1420"/><circle cx="31" cy="446" r="3.2" fill="#1d1420"/>
+          <path class="lid" d="M-14 444 C -10 436 2 436 6 444Z" fill="#d9bfa6"/><path class="lid" d="M20 444 C 24 436 36 436 40 444Z" fill="#d9bfa6"/>
+          <path d="M-17 451 C -10 466 5 466 9 451 C 4 460 -10 460 -17 451Z M17 451 C 22 466 38 466 43 451 C 36 460 23 460 17 451Z" fill="#7a5a8a" opacity=".5"/>
+          <path d="M-14 450 C -9 459 3 459 6 450 C 2 455 -9 455 -14 450Z M20 450 C 25 459 36 459 40 450 C 35 455 25 455 20 450Z" fill="#4e2f60" opacity=".8"/>
+          <g fill="none" stroke="#8d8399" stroke-width="2.5"><circle cx="-4" cy="448" r="14"/><circle cx="30" cy="448" r="14"/><path d="M10 447 Q13 443 16 447 M-18 446 L-27 442 M44 446 L52 442"/></g>
+          <path d="M14 452 C 10 466 12 470 20 469" stroke="#c4a78d" stroke-width="2.5" fill="none"/>
+          <path d="M2 481 C 10 477 18 479 26 483" stroke="#8a5a5a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <g fill="#8d7f86" opacity=".55"><circle cx="-8" cy="478" r="1.3"/><circle cx="-2" cy="486" r="1.3"/><circle cx="6" cy="491" r="1.3"/><circle cx="16" cy="493" r="1.3"/><circle cx="26" cy="491" r="1.3"/><circle cx="34" cy="486" r="1.3"/><circle cx="38" cy="478" r="1.3"/><circle cx="20" cy="487" r="1.3"/></g>
+        </g>
+      </g>
+      <g class="steam" stroke="#b9aec4" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-104 630 C -110 620 -98 612 -104 600"/><path d="M-94 632 C -100 620 -88 612 -94 598"/><path d="M-84 630 C -90 620 -78 612 -84 602"/></g>
+      <path d="M-114 640 H-74 L-78 690 H-110Z" fill="#F5F0E8"/><rect x="-114" y="652" width="40" height="14" fill="#4B2067"/>
+      <path d="M-74 650 C -60 650 -60 672 -76 672" stroke="#F5F0E8" stroke-width="5" fill="none"/>
+      <rect x="20" y="664" width="110" height="10" fill="#c9b27a" transform="rotate(-3 75 669)"/><rect x="30" y="672" width="100" height="10" fill="#e8dfc8"/>
+      </g></g>
+
+      <!-- opposing counsel -->
+      <g id="devil" transform="translate(1170 0)"><g id="dvIn">
+        <ellipse class="aura" cx="0" cy="520" rx="240" ry="270" fill="url(#aura)"/>
+        <g id="tail"><path d="M70 690 C 140 680 150 610 120 580 C 100 560 110 530 140 520" stroke="#D7262E" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M140 520 L128 498 L162 506 L152 534Z" fill="#D7262E"/></g>
+        <path d="M-80 542 C -102 600 -84 660 -34 674 M80 542 C 102 600 84 660 34 674" stroke="#6a0c12" stroke-width="30" stroke-linecap="round" fill="none"/>
+        <path d="M-88 532 C -72 513 -40 505 0 503 C 40 505 72 513 88 532 C 92 590 94 640 94 700 L-94 700 C-94 640 -92 590 -88 532Z" fill="#7a0e14"/>
+        <path d="M-18 507 L0 592 L18 507Z" fill="#1a0507"/>
+        <path d="M-6 514 L6 514 L10 594 L0 608 L-10 594Z" fill="#D7262E"/>
+        <path d="M-18 507 L-42 558 L-12 582 L0 592Z M18 507 L42 558 L12 582 L0 592Z" fill="#a3151c"/>
+        <path d="M46 562 L62 557 L60 568Z" fill="#C9A84C"/>
+        <circle cx="-26" cy="674" r="13" fill="#c41f27"/><circle cx="26" cy="674" r="13" fill="#c41f27"/><path d="M-16 668 L0 640 L16 668Z" fill="#c41f27"/>
+        <rect x="-11" y="470" width="22" height="38" fill="#b81e25"/>
+        <path d="M-48 436 L-74 412 L-50 464Z M48 436 L74 412 L50 464Z" fill="#c41f27"/>
+        <path d="M-30 398 C -50 372 -48 344 -30 322 C -32 350 -20 372 -10 390Z M30 398 C 50 372 48 344 30 322 C 32 350 20 372 10 390Z" fill="#9e1219"/>
+        <path d="M0 384 C 36 384 52 410 50 444 C 48 478 26 500 0 516 C -26 500 -48 478 -50 444 C -52 410 -36 384 0 384Z" fill="#D7262E"/>
+        <path d="M-47 422 C -51 393 -26 380 0 380 C 26 380 51 393 47 422 C 35 405 16 401 0 416 C -16 401 -35 405 -47 422Z" fill="#3a070b"/>
+        <path d="M-31 428 L-7 440 M31 428 L7 440" stroke="#3a070b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-31 446 L-8 449 C -12 457 -25 457 -31 446Z M31 446 L8 449 C 12 457 25 457 31 446Z" fill="#FFD36B"/>
+        <rect x="-20" y="446" width="2.6" height="9" fill="#1a0507"/><rect x="17.4" y="446" width="2.6" height="9" fill="#1a0507"/>
+        <path d="M-27 472 C -12 491 12 491 27 472 C 12 481 -12 481 -27 472Z" fill="#fff4e6"/>
+        <path d="M-22 477 C -8 485 8 485 22 477 M-12 479 V486 M0 481 V488 M12 479 V486" stroke="#7a0e14" stroke-width="1.3" fill="none"/>
+        <path d="M-10 502 L0 538 L10 502 C 4 508 -4 508 -10 502Z" fill="#3a070b"/>
+      </g></g>
+
+      <!-- counsel tables -->
+      <g>
+        <rect x="190" y="676" width="480" height="18" fill="#4a2a5e"/><rect x="200" y="694" width="460" height="220" fill="url(#wood)"/>
+        <rect x="200" y="704" width="460" height="2" fill="#C9A84C" opacity=".5"/>
+        <rect x="380" y="730" width="100" height="26" fill="#C9A84C"/><text x="430" y="748" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#160a1f">COUNSEL</text>
+        <rect x="930" y="676" width="480" height="18" fill="#4a2a5e"/><rect x="940" y="694" width="460" height="220" fill="url(#wood)"/>
+        <rect x="940" y="704" width="460" height="2" fill="#C9A84C" opacity=".5"/>
+        <g id="plate2"><rect x="1090" y="730" width="160" height="26" fill="#D7262E"/><text x="1170" y="748" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#fff">OPPOSING COUNSEL</text></g>
+      </g>
+      <g id="puffs"></g>
+    </g></g>
+  </svg>
+  </div>
+  <div id="flash"></div>
+  <div class="vig"></div>
+  <div class="grain"></div>
+
+  <!-- props -->
+  <div id="brief" class="prop" aria-hidden="true">
+    <small>CASE BRIEF · No. 0417</small>
+    <h4>Ong Siew Lan v. Brightway Movers Pte Ltd</h4>
+    <p>Negligence. A wardrobe, a stairwell, and a broken wrist.</p>
+    <div class="bars"><i style="width:94%"></i><i style="width:82%"></i><i style="width:88%"></i><i style="width:60%"></i></div>
+    <div id="stamp">YOUR ROLE<br><span id="role">COUNSEL FOR THE PLAINTIFF</span></div>
+  </div>
+  <div id="clock" class="prop" aria-hidden="true">
+    <svg viewBox="0 0 220 220">
+      <circle cx="110" cy="110" r="96" fill="#160a1fee" stroke="#C9A84C" stroke-opacity=".35" stroke-width="2"/>
+      <circle id="arc" cx="110" cy="110" r="84" fill="none" stroke="#C9A84C" stroke-width="10" stroke-dasharray="527.8" transform="rotate(-90 110 110)"/>
+      <text id="clockT" x="110" y="124" text-anchor="middle" font-family="Gloock,serif" font-size="46" fill="#F5F0E8">7:00</text>
+    </svg>
+    <p>5 to 7 minutes</p>
+  </div>
+  <div id="beat" class="prop" aria-hidden="true">
+    <h2>BEAT THE <span>DEVIL</span></h2>
+    <p>One round. Then the court decides.</p>
+  </div>
+
+  <div class="top">
+    <aside id="docket" aria-label="The rules">
+      <h3>The rules</h3>
+      <ol>
+        <li data-r="1"><b>I</b>You get a case brief and an assigned role.</li>
+        <li data-r="2"><b>II</b>Read it, then argue within the time limit.</li>
+        <li data-r="3" class="dv"><b>III</b>You argue against the Devil.</li>
+        <li data-r="4"><b>IV</b>Beat the Devil. Judged after one 5 to 7 minute round.</li>
+      </ol>
+    </aside>
+    <button id="exit" class="btn ghost">Back to title</button>
+  </div>
+
+  <div id="box" role="region" aria-live="polite" aria-label="Dialogue">
+    <div class="hd"><span id="who">The Bailiff</span><span id="badge"></span></div>
+    <p id="line"></p>
+    <div class="ft">
+      <div id="pips" aria-hidden="true"></div>
+      <span id="hint">Click, Space or Enter to continue</span>
+      <div class="acts">
+        <button id="back" class="btn ghost">Back</button>
+        <button id="next" class="btn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end">
+    <div>
+      <h2>Round one starts here.</h2>
+      <p>This prototype ends at the courtroom doors. Next up: reading the case brief and the timed argument against the Devil.</p>
+      <button id="again" class="btn">Back to title</button>
+    </div>
+  </div>
+  <div id="fade"></div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- static set pieces ---------- */
+let panels = '';
+for (let x = 0; x < 1600; x += 160) panels += `<rect x="${x + 12}" y="30" width="136" height="330" rx="3" fill="none" stroke="#2e173f" stroke-width="3"/><rect x="${x + 12}" y="396" width="136" height="130" fill="none" stroke="#24112f" stroke-width="3"/>`;
+$('#panels').innerHTML = panels;
+let rail = '<rect x="20" y="578" width="700" height="10" fill="#5c4424"/><rect x="880" y="578" width="700" height="10" fill="#5c4424"/>';
+for (let x = 34; x < 1590; x += 26) if (x < 712 || x > 888) rail += `<rect x="${x}" y="588" width="7" height="40" rx="3" fill="#3d2a17"/>`;
+rail += '<rect x="20" y="626" width="700" height="6" fill="#3d2a17"/><rect x="880" y="626" width="700" height="6" fill="#3d2a17"/>';
+$('#rail').innerHTML = rail;
+
+/* ---------- the gallery ---------- */
+const SKIN = ['#f1d9c4', '#e3bf9c', '#c99a72', '#a8754e', '#7d5236', '#5c3b26'];
+const CLOTH = ['#3a2a4a', '#4B2067', '#2f2a3a', '#5a3d6b', '#3b2f3a', '#6b4f7a', '#2C2C2C', '#584a63', '#6B1E2D', '#473057'];
+const HAIR = ['#1d1420', '#3a2618', '#6d4a2a', '#b8a99a', '#2b2233', '#8a5a3a', '#d8cfc4'];
+const seats = [];
+for (const [x0, x1] of [[78, 510], [1098, 1530]]) {
+  for (let x = x0; x <= x1; x += 72) seats.push({ x, y: 420, row: 'A' });
+  for (let x = x0 + 36; x <= x1; x += 72) seats.push({ x, y: 500, row: 'B' });
+}
+seats.sort(() => Math.random() - .5);
+let seated = [], target = 0, trickle = null;
+function hairFor(style, h) {
+  switch (style) {
+    case 0: return `<path d="M-17 -26 C-17 -47 17 -47 17 -26 C10 -35 -10 -35 -17 -26Z" fill="${h}"/>`;
+    case 1: return `<circle cy="-46" r="8" fill="${h}"/><path d="M-17 -24 C-17 -47 17 -47 17 -24 C10 -34 -10 -34 -17 -24Z" fill="${h}"/>`;
+    case 2: return `<path d="M-18 -22 C-21 -49 21 -49 18 -22 L19 2 L12 2 L12 -27 C4 -33 -4 -33 -12 -27 L-12 2 L-19 2Z" fill="${h}"/>`;
+    case 3: return `<path d="M-17 -22 C-19 -30 -15 -32 -13 -30 M17 -22 C19 -30 15 -32 13 -30" stroke="${h}" stroke-width="4" fill="none"/>`;
+    case 4: return `<rect x="-21" y="-42" width="42" height="6" rx="2" fill="#1a1020"/><rect x="-13" y="-60" width="26" height="20" rx="3" fill="#1a1020"/><rect x="-13" y="-46" width="26" height="4" fill="#6B1E2D"/>`;
+    default: return [[-12, -36], [0, -42], [12, -36], [-16, -26], [16, -26], [-6, -40], [6, -40]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="8" fill="${h}"/>`).join('');
+  }
+}
+function addPerson() {
+  const s = seats[seated.length]; if (!s) return;
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('transform', `translate(${s.x} ${s.y})`);
+  const skin = pick(SKIN), style = Math.floor(Math.random() * 6);
+  g.innerHTML = `<g class="p"><g class="bob" style="animation-delay:-${rnd(0, 3).toFixed(2)}s;animation-duration:${rnd(2.4, 4).toFixed(2)}s">
+    <path d="M-24 44 C-24 9 -15 1 0 1 C15 1 24 9 24 44Z" fill="${pick(CLOTH)}"/>
+    <rect x="-5" y="-8" width="10" height="10" fill="${skin}"/>
+    <circle cy="-24" r="17" fill="${skin}"/>${hairFor(style, pick(HAIR))}
+    <g class="eyes"><circle cx="-6" cy="-24" r="2.3" fill="#1a1020"/><circle cx="6" cy="-24" r="2.3" fill="#1a1020"/></g>
+    <path class="mouth" d="M-4 -15 Q0 -13 4 -15" stroke="#1a1020" stroke-width="1.6" fill="none"/></g></g>`;
+  $(s.row === 'A' ? '#rowA' : '#rowB').appendChild(g);
+  seated.push({ ...s, g });
+  if (devilOut) react(seated[seated.length - 1], false);
+}
+function fillTo(n) {
+  target = n; clearInterval(trickle);
+  trickle = setInterval(() => { if (seated.length >= target) return clearInterval(trickle); addPerson(); }, rnd(260, 520));
+}
+const CHATTER = ['psst', 'is that the new one?', 'poor guy', 'he looks exhausted', 'shh!', '...', 'big case tonight', 'did he sleep?'];
+const DREAD = ['oh no', 'is that HIM?', 'he never loses', 'pray for counsel', '!!', 'run'];
+function whisper() {
+  if (!seated.length || document.hidden) return;
+  const p = pick(seated), txt = pick(devilOut ? DREAD : CHATTER);
+  const w = Math.max(34, txt.length * 7.2 + 18), bx = p.x > 800 ? p.x - w - 10 : p.x + 14;
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'bub');
+  g.innerHTML = `<rect x="${bx}" y="${p.y - 74}" width="${w}" height="24" rx="12" fill="${devilOut ? '#3a0a10' : '#F5F0E8'}" opacity=".92"/>
+    <text x="${bx + w / 2}" y="${p.y - 57}" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" font-weight="500" fill="${devilOut ? '#ffb3b5' : '#2C2C2C'}"></text>`;
+  g.querySelector('text').textContent = txt;
+  $('#bubbles').appendChild(g);
+  setTimeout(() => g.remove(), 2300);
+}
+function react(p, gasp) {
+  const dx = Math.sign(1170 - p.x) * 3.5;
+  p.g.querySelector('.eyes').style.transform = `translate(${dx}px,2px)`;
+  p.g.querySelector('.mouth').setAttribute('d', 'M-3 -15 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0');
+  if (gasp && Math.random() < .5) {
+    const t = document.createElementNS(NS, 'text');
+    Object.entries({ x: p.x + 14, y: p.y - 46, 'font-family': 'Gloock,serif', 'font-size': 26, fill: '#D7262E', class: 'bub' }).forEach(([k, v]) => t.setAttribute(k, v));
+    t.textContent = '!'; $('#bubbles').appendChild(t); setTimeout(() => t.remove(), 2300);
+  }
+}
+function calm() { for (const p of seated) { p.g.querySelector('.eyes').style.transform = ''; p.g.querySelector('.mouth').setAttribute('d', 'M-4 -15 Q0 -13 4 -15'); } }
+
+/* ---------- camera ---------- */
+let focus = [800, 450, 1];
+function aim([fx, fy, k]) {
+  focus = [fx, fy, k];
+  const r = $('#scene').getBoundingClientRect(), a = r.width / r.height;
+  const vw = a >= 16 / 9 ? 1600 : 900 * a, vh = a >= 16 / 9 ? 1600 / a : 900;
+  if (a < 1) k = Math.max(k, 1.15);                        // phones: stay closer to the action
+  const hx = vw / 2 / k, hy = vh / 2 / k;
+  // push the subject up so it sits above the dialogue box, which covers the bottom of the screen
+  const boxH = ($('#box').offsetHeight || 170) + 24, lift = boxH / 2 / (r.height / vh) / k;
+  fx = Math.min(Math.max(fx, hx), 1600 - hx); fy = Math.min(Math.max(fy + lift, hy), 900 - hy);
+  $('#cam').style.transform = `translate(800px,450px) scale(${k}) translate(${-fx}px,${-fy}px)`;
+}
+addEventListener('resize', () => aim(focus));
+function shake() { const w = $('#cam-wrap'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
+
+/* ---------- the onboarding script ---------- */
+const STEPS = [
+  { who: 'The Bailiff', text: "All rise. ...Actually, don't. Counsel, you look like you haven't slept since law school.", focus: [430, 520, 1.3], crowd: 6 },
+  { who: 'The Bailiff', text: "Word got out about tonight's case. The gallery's filling up. Let me walk you through how this works.", focus: [800, 430, 1], m: [300, 480, 1.1], crowd: 11 },
+  { rule: 1, text: "First, you'll be handed a case brief and assigned a role. You don't pick your side. You argue the one you're given.", focus: [560, 520, 1.25], crowd: 15, prop: 'brief' },
+  { rule: 2, text: 'Read the brief, build your case, then present your arguments before the clock runs out.', focus: [800, 430, 1.05], crowd: 19, prop: 'clock' },
+  { rule: 3, text: "And you won't be arguing against just anyone. Opposing counsel has arrived...", focus: [1170, 520, 1.35], crowd: 23, devil: true },
+  { rule: 3, text: 'Yes. That is <span class="dv">the Devil</span>. Silver tongue, spotless record, never tired. He takes the other side.', focus: [1050, 520, 1.15], crowd: 26, devil: true },
+  { rule: 4, text: 'Your aim is simple: beat the Devil. One round of five to seven minutes, then the Court delivers its judgment.', focus: [800, 330, 1.2], crowd: 28, devil: true, prop: 'beat' },
+  { who: 'The Bailiff', text: 'The gallery is full. The Devil is smiling. Whenever you are ready, counsel.', focus: [800, 450, 1], m: [1170, 500, 1.15], crowd: 28, devil: true, final: true },
+];
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+$('#pips').innerHTML = STEPS.map(() => '<i></i>').join('');
+let step = -1, devilOut = false, typing = null, full = '', nodTimer, whisperTimer, clockTimer;
+
+function typeLine(html) {
+  clearInterval(typing); full = html;
+  const plain = html.replace(/<[^>]+>/g, ''); let i = 0;
+  const el = $('#line'); el.textContent = '';
+  typing = setInterval(() => { i += 2; el.textContent = plain.slice(0, i); if (i >= plain.length) finishLine(); }, 28);
+}
+function finishLine() { clearInterval(typing); typing = null; $('#line').innerHTML = full; }
+
+function summon() {
+  devilOut = true; shake();
+  $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+  $('#court').classList.add('dim', 'revealed');
+  let puffs = '';
+  for (let i = 0; i < 9; i++) puffs += `<circle class="puff" cx="${1170 + rnd(-110, 110)}" cy="${rnd(520, 690)}" r="${rnd(26, 48)}" fill="${pick(['#3a1a2a', '#5a1a24', '#2a1430'])}" style="animation-delay:${rnd(0, .4).toFixed(2)}s"/>`;
+  $('#puffs').innerHTML = puffs; setTimeout(() => $('#puffs').innerHTML = '', 2200);
+  seated.forEach(p => react(p, true));
+}
+function banish() { devilOut = false; $('#court').classList.remove('dim', 'revealed'); calm(); }
+
+function runClock() {
+  clearInterval(clockTimer); let s = 420; const arc = $('#arc');
+  const draw = () => { $('#clockT').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; arc.style.strokeDashoffset = 527.8 * (1 - s / 420); };
+  draw(); clockTimer = setInterval(() => { s = s <= 0 ? 420 : s - 7; draw(); }, 60);
+}
+
+function go(i) {
+  if (i < 0 || i >= STEPS.length) return;
+  const st = STEPS[i]; step = i;
+  $('#who').textContent = st.who || 'The Bailiff';
+  const b = $('#badge');
+  b.style.display = st.rule ? 'inline-block' : 'none';
+  b.textContent = st.rule ? `Rule ${ROMAN[st.rule]} of IV` : '';
+  b.classList.toggle('dv', st.rule === 3);
+  typeLine(st.text);
+  aim(innerWidth < innerHeight && st.m || st.focus); fillTo(st.crowd);
+  document.querySelectorAll('#pips i').forEach((p, j) => p.classList.toggle('on', j <= i));
+  document.querySelectorAll('#docket li').forEach(li => li.classList.toggle('lit', STEPS.slice(0, i + 1).some(s => s.rule == li.dataset.r)));
+  ['brief', 'clock', 'beat'].forEach(id => $('#' + id).classList.toggle('on', st.prop === id));
+  $('#court').classList.toggle('beat-on', st.prop === 'beat');
+  if (st.prop === 'clock') runClock(); else clearInterval(clockTimer);
+  if (st.prop === 'beat') { const c = $('#court'); c.classList.remove('slam'); void c.offsetWidth; c.classList.add('slam'); setTimeout(shake, 380); }
+  if (st.devil && !devilOut) setTimeout(summon, 900); else if (!st.devil && devilOut) banish();
+  $('#back').style.visibility = i ? 'visible' : 'hidden';
+  $('#next').textContent = st.final ? 'Begin trial' : 'Continue';
+}
+function next() {
+  if (typing) return finishLine();
+  if (STEPS[step].final) return $('#end').classList.add('on');
+  go(step + 1);
+}
+
+function startCourt() {
+  const c = $('#court');
+  seated.forEach(p => p.g.remove()); seated = []; seats.sort(() => Math.random() - .5);
+  banish(); c.className = 'screen on whip-in';
+  $('#end').classList.remove('on'); $('#line').textContent = ''; $('#box').style.opacity = 0;
+  $('#role').textContent = Math.random() < .5 ? 'COUNSEL FOR THE PLAINTIFF' : 'COUNSEL FOR THE DEFENCE';
+  $('#fade').style.opacity = 1;
+  aim([800, 450, 1]); fillTo(2);
+  void c.offsetWidth;
+  requestAnimationFrame(() => { $('#fade').style.opacity = 0; c.classList.add('go'); });
+  setTimeout(() => { $('#box').style.transition = 'opacity .6s'; $('#box').style.opacity = 1; go(0); }, 2700);
+  clearInterval(nodTimer); clearInterval(whisperTimer);
+  nodTimer = setInterval(() => { const h = $('#pHead'); h.classList.remove('nod'); void h.getBBox(); h.classList.add('nod'); }, 7000);
+  whisperTimer = setInterval(whisper, 1700);
+}
+function toTitle() {
+  clearInterval(nodTimer); clearInterval(whisperTimer); clearInterval(trickle); clearInterval(clockTimer); clearInterval(typing);
+  $('#court').className = 'screen'; const t = $('#title'); t.className = 'screen on whip-in';
+}
+
+$('#play').addEventListener('click', () => {
+  const t = $('#title'); t.classList.add('whip-out');
+  setTimeout(() => { t.className = 'screen'; startCourt(); }, 480);
+});
+$('#box').addEventListener('click', e => { if (!e.target.closest('button')) next(); });
+$('#next').addEventListener('click', next);
+$('#back').addEventListener('click', () => { finishLine(); go(step - 1); });
+$('#exit').addEventListener('click', toTitle);
+$('#again').addEventListener('click', toTitle);
+addEventListener('keydown', e => {
+  if (!$('#court').classList.contains('on') || step < 0 || $('#end').classList.contains('on')) return;
+  if (['Space', 'Enter', 'ArrowRight'].includes(e.code)) { if (e.target.tagName === 'BUTTON' && e.code !== 'ArrowRight') return; e.preventDefault(); next(); }
+  if (e.code === 'ArrowLeft') { finishLine(); go(step - 1); }
+});
+}
+</script>
+</body>
+</html>
